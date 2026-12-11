@@ -1,111 +1,520 @@
-# RideMate — JavaFX Ride-Sharing System
+# RIDEMATE
+## Complete Project Short Notes
+**Java OOP Lab Project | Ride-Sharing Management System**
 
-RideMate is a desktop ride-sharing application built as a Java OOP lab project. Passengers request rides or book a driver directly, drivers accept and complete them, passengers rate drivers, both sides can chat, and an administrator manages accounts, locations and fares. It uses JavaFX for the UI and a local SQLite file for storage.
+### 1. Project Introduction
 
-> **This is a demonstration project.** There is no email/SMS provider, so account verification uses a clearly-labelled **demo OTP** (see below).
+RideMate is a JavaFX-based desktop ride-sharing application developed using Java and Object-Oriented Programming (OOP).
 
-## Main features
+It connects three types of users:
+- **Passenger:** Requests rides and books drivers.
+- **Driver:** Accepts ride requests and completes rides.
+- **Admin:** Manages users, locations, fares and system activities.
 
-**Accounts & security**
-- Registration and sign-in with PBKDF2-hashed passwords (no plain-text passwords anywhere, the administrator included).
-- Six-digit demo OTP verification: 5-minute expiry, 5 attempts, 30-second resend cooldown, a new code invalidates the old one, one-time use.
-- Deactivated accounts cannot sign in or perform any ride/chat/rating operation; every service re-checks the database.
-- Role checks on every screen change; passengers/drivers can never open the admin dashboard.
+**Main objective:** To develop a structured ride-sharing management system with user authentication, ride booking, fare calculation, communication and administration.
 
-**Passenger** — request a ride (any driver) or **book a specific online driver**; live ride list; cancel a ride; chat with the assigned driver; rate a completed ride (1–5 stars + optional review); edit own profile; real statistics (total/completed/active rides, total spent).
+---
 
-**Driver** — go online/offline; accept or reject requests (direct bookings are labelled); active-ride card with *Complete ride*; ride history; real earnings and **real average rating** ("Not rated yet" until someone rates); edit own profile and vehicle details; read reviews.
+### 2. Technologies & Tools Used
 
-**Chat** — two-panel messenger (conversation list with avatars, last-message preview, time, unread badges, search; message bubbles with timestamps and read receipts), persistent history, Enter-to-send / Shift+Enter for a new line, **light and dark themes** (saved per user), completed or cancelled rides stay readable but read-only.
+| Technology / Tool | Purpose | Why Used |
+|---|---|---|
+| Java 25 | Core programming | OOP and application logic |
+| JavaFX 25 | GUI framework | Interactive desktop interface |
+| FXML | UI structure | Separates UI from Java logic |
+| CSS | UI styling | Colors, themes and design |
+| SQLite | Database | Lightweight local data storage |
+| JDBC | Database connectivity | Connects Java with SQLite |
+| Maven | Build management | Dependencies and project building |
+| VS Code | Code editor | Writing and managing code |
+| Scene Builder | UI designer | Visually designing FXML layouts |
+| Git | Version control | Tracks code changes |
+| GitHub | Repository hosting | Team collaboration and source sharing |
+| JDK 25 | Java development kit | Compiling and running Java |
 
-**Administrator** — live overview counts; passenger and driver management tables with search and active/inactive filters; view details; edit name/phone/vehicle data; activate/deactivate (with confirmation); locations and fare rules; audit log of admin actions.
+**Why JavaFX?** Supports modern UI controls, FXML, CSS, animations and interactive components.
 
-**UI** — one design system (`theme.css`), screen fade/slide transitions, button hover/press feedback, card hover lift, rows that animate only when their content changes, toast notifications, confirmation and rating dialogs, loading spinner on sign-in/registration, empty states everywhere.
+**Why SQLite?** It is lightweight, serverless and stores the database in a local file.
 
-Every number on every screen is read from the database. When there is no data you see an empty state or a real zero — never a made-up value.
+**Why Maven?** Automatically manages project dependencies and build operations.
 
-## Technology
+**Why JDBC?** Allows Java to execute SQL queries and communicate with SQLite.
 
-Java 25 · JavaFX 25 (controls, FXML) · Maven · SQLite (`org.xerial:sqlite-jdbc` 3.50.3.0) · JDBC with prepared statements.
+---
 
-## Project structure
+### 3. Application Architecture
 
-```
-src/main/java/ridemate/
-  App.java                 entry point, screen host, role-checked navigation, toast layer
-  controllers/             JavaFX controllers only (no SQL): Login, Register, Verify, PassengerDashboard,
-                           DriverDashboard, Profile, Admin, Chat
-  services/                business rules and authorization: AuthService, VerificationService (OTP),
-                           RideService, RatingService, ChatService, UserService, AdminService,
-                           LocationService, FareService, AccessGuard, PasswordHasher, SessionManager
-  models/                  User/Passenger/Driver/Admin, Ride, RideStatus, Rating, ChatMessage, ...
-  database/                DatabaseConnection, DatabaseInitializer (schema + migration), Transactions
-  utils/                   AnimationUtils, Toast, Dialogs, AsyncUi, Validation, OtpInput, Avatar, list cells
-src/main/resources/ridemate/
-  views/*.fxml             login, register, verify, passenger-dashboard, driver-dashboard,
-                           profile, admin-dashboard, chat
-  styles/*.css             theme.css (shared), chat.css (light + dark), login.css, register.css
-tests/                     service integration tests + end-to-end UI test (see docs/TESTING.md)
-docs/                      AUDIT.md (initial inspection), TESTING.md, screenshots/
-```
+RideMate follows a layered architecture with MVC-style separation.
 
-## Database
+**Main execution flow:**
 
-SQLite file **`ridemate.db`**, created in the folder you start the app from (override with `-Dridemate.db=/path/file.db`).
+User → JavaFX UI → Controller → Service → Database → Result → UI
 
-On every start `DatabaseInitializer` runs an **additive, idempotent migration**: tables are created with `IF NOT EXISTS`, new columns are added only if missing, nothing is deleted or rewritten, and your existing users/rides/messages are kept. You do **not** need to delete your database.
+| Layer | Responsibility |
+|---|---|
+| View | Displays application interface |
+| Controller | Handles user interactions |
+| Model | Represents application data |
+| Service | Contains business logic |
+| Database | Stores and retrieves information |
+| Utils | Provides reusable helper functions |
+
+**Important packages:**
+
+- `controllers/` – LoginController, RegisterController, PassengerDashboardController, DriverDashboardController, AdminController, ChatController, etc.
+- `models/` – User, Passenger, Driver, Admin, Ride, Rating, ChatMessage, etc.
+- `services/` – AuthService, RideService, FareService, ChatService, AdminService, etc.
+- `database/` – DatabaseConnection, DatabaseInitializer, Transactions.
+- `utils/` – Validation, Dialogs, Toast, AnimationUtils, AsyncUi, etc.
+- `resources/views/` – FXML files.
+- `resources/styles/` – CSS files.
+
+### 4. Main Application Workflow
+
+1. Application starts through `App.java`.
+2. SQLite database initializes through `DatabaseInitializer`.
+3. Login screen appears.
+4. New users register as Passenger or Driver.
+5. User completes demo OTP verification.
+6. User logs in using email and password.
+7. System checks the user's role and account status.
+8. Appropriate dashboard opens.
+9. Users perform their role-specific activities.
+10. Data is saved and retrieved from SQLite.
+
+---
+
+### 5. User Registration & Authentication
+
+**Registration:**
+- Passenger and Driver registration.
+- Input validation.
+- Duplicate email checking.
+- Password hashing.
+- Account verification.
+
+**OTP Verification:**
+- Six-digit demo OTP.
+- 5-minute expiry.
+- Maximum 5 incorrect attempts.
+- 30-second resend cooldown.
+- Previous code becomes invalid after a new code is generated.
+- OTP is stored as a salted hash.
+
+**Important:** No real email or SMS provider is connected. OTP is displayed through Demo Mode.
+
+**Password Security:**
+
+PBKDF2 is used to hash passwords instead of storing plain-text passwords.
+
+**Role-Based Access Control (RBAC):**
+
+- Passenger → Passenger Dashboard.
+- Driver → Driver Dashboard.
+- Admin → Admin Dashboard.
+
+Unauthorized users cannot access restricted screens or operations.
+
+---
+
+### 6. Passenger Features
+
+1. Register and login.
+2. View passenger dashboard.
+3. Select pickup and destination.
+4. Select vehicle type.
+5. Calculate estimated fare.
+6. Request a ride from available online drivers.
+7. Book a specific online driver directly.
+8. View ride status and ride history.
+9. Cancel eligible rides.
+10. Chat with assigned driver.
+11. Rate completed rides (1–5 stars).
+12. Write optional reviews.
+13. Edit personal profile.
+14. View total rides, completed rides, active rides and total spending.
+
+**Two Booking Methods:**
+
+- **Broadcast Booking:** Request is shown to all online drivers, regardless of vehicle type.
+- **Direct Booking:** Passenger selects a particular online driver. The selected driver's vehicle type must match the requested type.
+
+---
+
+### 7. Driver Features
+
+1. Register and login.
+2. Go Online / Offline.
+3. Receive incoming ride requests while online.
+4. Accept or reject requests.
+5. Identify direct booking requests.
+6. View active ride information.
+7. Complete assigned rides.
+8. View ride history.
+9. View total earnings.
+10. View average rating and passenger reviews.
+11. Edit profile and vehicle information.
+
+**Ride Status:**
+
+`REQUESTED → ACCEPTED → COMPLETED`
+
+Other possible ending statuses:
+- REJECTED
+- CANCELLED
+
+A driver cannot accept multiple active rides simultaneously.
+
+---
+
+### 8. Fare Calculation System
+
+Fare is calculated using admin-defined fare rules.
+
+**Formula:**
+
+Fare = (Base Fare + Distance × Per KM Rate) × Multiplier
+
+Final Fare = Maximum of Calculated Fare and Minimum Fare.
+
+**Example:**
+
+- Base Fare = ৳50
+- Distance = 5 km
+- Per KM Rate = ৳15
+- Multiplier = 1
+- Minimum Fare = ৳60
+
+Fare = (50 + 5 × 15) × 1
+
+**Final Fare = ৳125**
+
+Distance is calculated from the absolute difference between the selected locations' distance-from-base values. It is not GPS-based road distance.
+
+**FareService.java** handles fare calculation and fare-rule management.
+
+Admin can update:
+- Base Fare
+- Per KM Rate
+- Minimum Fare
+- Multiplier
+
+---
+
+### 9. Chat System
+
+Passenger and assigned Driver can communicate through an integrated messenger.
+
+**Features:**
+- Two-panel chat interface.
+- Conversation list.
+- Message timestamps.
+- Unread message badges.
+- Read receipts.
+- Message history.
+- Conversation search.
+- Light and Dark themes.
+- Enter to send.
+- Shift + Enter for a new line.
+
+**How it works:**
+
+1. Passenger books a ride.
+2. Driver accepts the ride.
+3. Conversation becomes available.
+4. Both participants can send messages.
+5. Messages are stored in SQLite.
+6. Application checks for new messages every 2 seconds using polling.
+
+**Polling:** Checking the database periodically for new messages.
+
+It is not WebSocket-based real-time communication.
+
+Completed or cancelled ride conversations remain readable but become read-only.
+
+---
+
+### 10. Rating & Review System
+
+Passengers can rate drivers after completing rides.
+
+- Minimum rating: 1 star.
+- Maximum rating: 5 stars.
+- Optional written review.
+- One rating per ride.
+- Driver's average rating is calculated from database records.
+
+**Example:**
+
+Average = (4 + 5) / 2 = 4.5 stars.
+
+Only the passenger who owns a completed ride can rate its driver.
+
+---
+
+### 11. Admin Features
+
+Admin controls the overall system.
+
+**Dashboard Overview:**
+- Total passengers.
+- Total drivers.
+- Ride statistics.
+
+**User Management:**
+- View passengers and drivers.
+- Search and filter users.
+- View user details.
+- Edit user information.
+- Activate or deactivate accounts.
+
+**Location Management:**
+- Add and manage pickup/destination locations.
+
+**Fare Management:**
+- Update vehicle-specific fare rules.
+
+**Audit Log:**
+- Tracks important administrative activities.
+- Records actions such as user updates, activation/deactivation and fare changes.
+
+---
+
+### 12. Database Management
+
+**Database:** SQLite  
+**Database file:** `ridemate.db`
+
+Important tables:
 
 | Table | Purpose |
 |---|---|
-| `users` | accounts (+ new `is_active`, `is_verified`, `chat_theme`) |
-| `locations`, `fare_rules`, `rides` | unchanged |
-| `conversations`, `messages` | chat (existing tables; `messages` gains `read_at`) |
-| `verification_codes` | OTP: email, salted **hash** of the code, expiry, attempts |
-| `ratings` | one row per rated ride (`UNIQUE(ride_id)`, `CHECK(stars BETWEEN 1 AND 5)`) |
-| `ride_declines` | a driver declining a broadcast request only hides it for that driver |
-| `admin_audit_log` | admin actions |
+| users | All user accounts |
+| rides | Ride information and status |
+| locations | Pickup and destination locations |
+| fare_rules | Vehicle-specific fare settings |
+| conversations | Ride-based conversations |
+| messages | Chat messages |
+| ratings | Driver ratings and reviews |
+| verification_codes | OTP verification records |
+| ride_declines | Driver's rejected broadcast requests |
+| admin_audit_log | Admin activity history |
 
-Foreign keys are enforced; multi-step changes (accept, cancel, complete, rate, OTP verify, admin actions) run in one locked transaction (`BEGIN IMMEDIATE`) and roll back on any error.
+**Important Database Classes:**
 
-**Existing accounts:** accounts created before this version are *not* marked verified (that would be a fake badge). The first time such a user signs in they are taken to the OTP screen once, then can sign in normally.
+- `DatabaseConnection.java` – Establishes database connection.
+- `DatabaseInitializer.java` – Creates and updates database schema.
+- `Transactions.java` – Manages database transactions.
 
-## Run
+**JDBC:** Connects Java with SQLite.
 
-Requirements: JDK 25 and Maven 3.9+. SQLite needs no separate install.
+**PreparedStatement:** Executes parameterized SQL queries and helps prevent SQL Injection.
+
+**Transactions:** Ensures multiple database operations succeed together or roll back together.
+
+---
+
+### 13. Important OOP Concepts
+
+| OOP Concept | Application |
+|---|---|
+| Encapsulation | Private fields and controlled access through methods |
+| Inheritance | Passenger, Driver and Admin extend User |
+| Polymorphism | Shared user abstraction and specialized user behavior |
+| Abstraction | Separating business operations behind service interfaces/classes |
+| Classes & Objects | User, Ride, Driver, Passenger, etc. |
+| Enum | RideStatus and fixed status values |
+| Exception Handling | Handling invalid operations and database errors |
+
+**Inheritance Example:**
+
+User is the parent class.
+
+Passenger, Driver and Admin are specialized user types.
+
+**Why OOP?**
+
+OOP makes the application modular, reusable, maintainable and easier to extend.
+
+---
+
+### 14. Security Features
+
+- PBKDF2 password hashing.
+- PreparedStatement for SQL queries.
+- Role-based access control.
+- Account activation/deactivation checks.
+- OTP expiration and attempt limits.
+- OTP stored as salted hash.
+- Database foreign key enforcement.
+- Transaction rollback.
+- Service-level authorization checks.
+
+---
+
+### 15. UI & Design Features
+
+- Modern JavaFX desktop interface.
+- Consistent CSS design system.
+- Light and Dark chat themes.
+- Screen fade/slide transitions.
+- Button hover and press feedback.
+- Card hover animations.
+- Toast notifications.
+- Confirmation dialogs.
+- Rating dialogs.
+- Loading indicators.
+- Empty states and error messages.
+- Animated lists.
+
+---
+
+### 16. Testing
+
+The project's testing documentation reports:
+
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| Service Layer | 224 | 0 |
+| UI End-to-End | 112 | 0 |
+| **Total** | **336** | **0** |
+
+Tests cover:
+- Authentication and OTP.
+- Passenger and Driver operations.
+- Ride booking and cancellation.
+- Fare calculation.
+- Chat and read receipts.
+- Rating and reviews.
+- Admin operations.
+- Database transactions and migration.
+- Role-based authorization.
+- UI navigation and interactions.
+
+**Testing limitation:** These reported tests were executed with JDK 21, OpenJFX 11 and SQLite JDBC 3.44.1, not the project's target JDK 25 / JavaFX 25 environment. The exact target toolchain still needs verification.
+
+---
+
+### 17. Project Limitations
+
+- No real SMS/email OTP delivery.
+- No WebSocket-based chat.
+- No live GPS tracking.
+- No online payment gateway.
+- No password reset/change functionality.
+- No profile picture upload.
+- No email change functionality.
+- No accurate online-presence heartbeat system.
+- No real-time push notifications.
+
+---
+
+### 18. How to Run the Project
+
+**Requirements:**
+- JDK 25
+- Maven 3.9+
+- VS Code or another Java IDE
+
+**Command:**
 
 ```bash
 mvn clean javafx:run
 ```
 
-Or in an IDE run `ridemate.App` (module `ridemate`).
+The command builds the project, resolves dependencies and launches the JavaFX application.
 
-### Administrator account
-The administrator is now a normal row in `users` with a hashed password, created on first start if no admin exists. Default demo credentials (the same as before):
+SQLite does not require a separate database server installation.
 
-```
-email:    admin@ridemate.com
-password: Admin@123
-```
+---
 
-Change them *before the first start* with environment variables `RIDEMATE_ADMIN_EMAIL` and `RIDEMATE_ADMIN_PASSWORD`. If the database already contains an admin, these are ignored.
+### 19. Important Viva Questions
 
-### Demo OTP
-1. Register (or sign in with an account that is not verified yet).
-2. The verification screen shows an orange **DEMO MODE** box containing the six-digit code. *Nothing is sent by email or SMS.*
-3. Type the code and press **Verify**. Wrong codes use up one of 5 attempts; the code expires after 5 minutes; **Resend** is available after 30 seconds and invalidates the previous code.
-4. The code is stored only as a salted hash and is never written to logs. Set the environment variable `RIDEMATE_DEMO_OTP=false` to hide the demo box — but then no code can be obtained until a real delivery provider is added to `VerificationService`.
+**Q1. What is RideMate?**
 
-## Tests
+RideMate is a JavaFX-based desktop ride-sharing management system developed using Java OOP.
 
-Plain-Java test runners (no JUnit needed) live in `tests/`: 224 service-layer checks (including migration of an old database, concurrent acceptance, rollback, authorization) and 112 end-to-end UI checks that drive the real windows. See [`docs/TESTING.md`](docs/TESTING.md) for how to run them and for what was and was **not** verified.
+**Q2. Why JavaFX?**
 
-## Known limitations
+To build a modern, interactive desktop GUI with FXML, CSS, controls and animations.
 
-- Email addresses cannot be changed (it is the sign-in identity the OTP is bound to). No profile pictures — avatars are initials.
-- No real OTP delivery (demo only); no password change/reset; no sign-in rate limiting.
-- Chat refreshes by polling every 2 s (no push). There is no online/offline presence indicator, because accurate presence would need heartbeat tracking that does not exist.
-- Broadcast requests are shown to every online driver regardless of vehicle type (as in the original app); only *direct* bookings require the chosen driver to have the selected vehicle type. A driver must be **online** to see requests.
-- Direct booking requests have no timeout: they stay pending until the driver answers, the passenger cancels, or the driver goes offline (which declines them).
-- Role filtering in the admin is done by the separate *Passengers* / *Drivers* tabs rather than a single combined table.
-- `messages` keeps its original columns (`conversation_id`, `message_text`); the ride and receiver are derived through `conversations`. OTP storage uses `code_hash` instead of a plain `code` column.
-- The ৳ symbol needs a font with the Bengali taka glyph (standard on Windows/macOS; some Linux setups fall back to a different font).
+**Q3. What is JDBC?**
+
+Java Database Connectivity, used to connect Java applications with databases.
+
+**Q4. Why SQLite?**
+
+It is lightweight, serverless and suitable for local desktop applications.
+
+**Q5. What is FXML?**
+
+An XML-based language used to define JavaFX UI layouts separately from Java code.
+
+**Q6. What is Maven?**
+
+A build automation and dependency management tool for Java projects.
+
+**Q7. What is the Controller's responsibility?**
+
+It handles user interactions and communicates with the Service Layer.
+
+**Q8. What is the Service Layer?**
+
+It contains the application's business logic and operational rules.
+
+**Q9. What is PreparedStatement?**
+
+A JDBC interface used to execute parameterized SQL queries safely.
+
+**Q10. What is SQL Injection?**
+
+A security attack where malicious SQL input attempts to manipulate database queries.
+
+**Q11. What is a Transaction?**
+
+A group of database operations that either complete together or roll back on failure.
+
+**Q12. What is PBKDF2?**
+
+A password-based key derivation function used for secure password hashing.
+
+**Q13. What is Role-Based Access Control?**
+
+A security mechanism that restricts system access according to user roles.
+
+**Q14. How does the chat system work?**
+
+Messages are stored in SQLite and the application polls the database every two seconds to check for updates.
+
+**Q15. How does fare calculation work?**
+
+It uses base fare, calculated distance, per-kilometer rate, vehicle multiplier and minimum fare.
+
+**Q16. Why use OOP?**
+
+To make code reusable, modular, organized and maintainable.
+
+---
+
+## Final Summary
+
+RideMate demonstrates the practical application of:
+
+- Java Object-Oriented Programming.
+- JavaFX GUI development.
+- FXML and CSS.
+- SQLite database management.
+- JDBC connectivity.
+- MVC-style architecture.
+- Authentication and security.
+- CRUD operations.
+- Role-based authorization.
+- Database transactions.
+- Ride-sharing business logic.
+- Testing and debugging.
+
+**Project Identity:** RideMate – JavaFX Ride-Sharing Management System.
+
+**Core Technologies:** Java 25 + JavaFX 25 + SQLite + JDBC + Maven.
+
+**Project Type:** Desktop Application | Java OOP Lab Project.
