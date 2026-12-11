@@ -6,6 +6,14 @@ It uses JavaFX for the user interface and a local SQLite database for persistent
 
 > **This is a demonstration project.** There is no email/SMS provider, so account verification uses a clearly labelled **demo OTP** (see below).
 
+## 🚀 Download RideMate
+
+**Get the latest Windows installer and start using RideMate!**
+
+[![Download RideMate](https://img.shields.io/badge/Download-RideMate%20for%20Windows-blue?style=for-the-badge&logo=windows)](https://github.com/RideMateTeam/Ride-Mate/releases/latest)
+
+[View All Releases](https://github.com/RideMateTeam/Ride-Mate/releases)
+
 ## Main Features
 
 ### Accounts & Security
